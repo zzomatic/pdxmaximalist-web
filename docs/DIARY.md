@@ -523,3 +523,9 @@ Tailwind theme tokens established in `styles/globals.css`:
 - Build: clean, 17 routes (3 dynamic API routes)
 
 ---
+
+## 2026-12-10 — Flyer link cache-busting
+- New flyer was deployed correctly, but browsers kept serving the cached copy of the same URL.
+- `components/FlyerForm.tsx`: download link is now `/latest-flyer/PDXmaximaLIST.pdf?v=<commit sha>` using `NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA` (falls back to `dev` locally), so each deploy gets a fresh URL.
+
+---

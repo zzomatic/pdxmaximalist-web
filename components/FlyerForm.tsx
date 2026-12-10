@@ -8,6 +8,9 @@ const btnClass =
 
 type Status = 'idle' | 'loading' | 'success' | 'error'
 
+// Changes every deploy so browsers don't serve a cached copy of the old flyer
+const flyerVersion = process.env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? 'dev'
+
 export default function FlyerForm() {
   const [email, setEmail] = useState('')
   const [status, setStatus] = useState<Status>('idle')
@@ -29,7 +32,7 @@ export default function FlyerForm() {
       </div>
       <div className="flex flex-col gap-3">
         <a
-          href="/latest-flyer/PDXmaximaLIST.pdf"
+          href={`/latest-flyer/PDXmaximaLIST.pdf?v=${flyerVersion}`}
           download
           className={btnClass}
           aria-label="Download the weekly flyer PDF"

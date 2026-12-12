@@ -5,7 +5,6 @@ export type AnalyticsEvent =
   | 'merch_product_view'
   | 'flyer_email_submit'
   | 'merch_subscribe_click'
-  | 'merch_get_it_click'
   | 'checkout_started'
   | 'show_ticket_click'
   | 'show_info_click'

@@ -8,8 +8,9 @@ const btnClass =
 
 type Status = 'idle' | 'loading' | 'success' | 'error'
 
-// Changes every deploy so browsers don't serve a cached copy of the old flyer
-const flyerVersion = process.env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? 'dev'
+// Hash of the PDF (set in next.config.ts): changes only when the flyer changes,
+// so browsers fetch a new flyer instead of serving a cached copy
+const flyerVersion = process.env.NEXT_PUBLIC_FLYER_VERSION ?? 'dev'
 
 export default function FlyerForm() {
   const [email, setEmail] = useState('')
@@ -32,11 +33,11 @@ export default function FlyerForm() {
       </div>
       <div className="flex flex-col gap-3">
         <a
-          href={`/latest-flyer/PDXmaximaLIST.pdf?v=${flyerVersion}`}
+          /* Download is counted server-side in proxy.ts (flyer_download, source=site) */
+          href={`/latest-flyer/PDXmaximaLIST.pdf?v=${flyerVersion}&src=site`}
           download
           className={btnClass}
           aria-label="Download the weekly flyer PDF"
-          onClick={() => track('merch_get_it_click')}
         >
           DOWNLOAD FLYER
         </a>

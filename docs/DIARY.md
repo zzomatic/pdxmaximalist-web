@@ -529,3 +529,12 @@ Tailwind theme tokens established in `styles/globals.css`:
 - `components/FlyerForm.tsx`: download link is now `/latest-flyer/PDXmaximaLIST.pdf?v=<commit sha>` using `NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA` (falls back to `dev` locally), so each deploy gets a fresh URL.
 
 ---
+
+## 2026-12-11 — Server-side flyer download tracking
+- New `proxy.ts` (Next 16 Proxy, Node runtime) matches `/latest-flyer/*`, sends PostHog `flyer_download` via the capture API in `event.waitUntil` (file response not delayed). Counts GET only; skips HEAD and Range requests not starting at byte 0.
+- Properties: source (`?src=` site|email|qr, else direct/other), campaign (`?c=`, slug-safe only), file, version, referrer (query stripped), user_agent, is_bot. distinct_id/$session_id from the `ph_<token>_posthog` cookie when present, else random UUID; `$process_person_profile` false unless identified.
+- `next.config.ts`: build fails on Production if `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN` is empty. Flyer version is now a sha256 of the PDF (`NEXT_PUBLIC_FLYER_VERSION`), not the commit SHA.
+- `FlyerForm.tsx`: link is `?v=<hash>&src=site`; removed client `merch_get_it_click` (and from `AnalyticsEvent`) to avoid double counting.
+- Email link: `/latest-flyer/PDXmaximaLIST.pdf?src=email&c=YYYY-MM-DD`.
+
+---

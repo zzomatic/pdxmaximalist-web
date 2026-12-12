@@ -531,10 +531,11 @@ Tailwind theme tokens established in `styles/globals.css`:
 ---
 
 ## 2026-12-11 — Server-side flyer download tracking
-- New `proxy.ts` (Next 16 Proxy, Node runtime) matches `/latest-flyer/*`, sends PostHog `flyer_download` via the capture API in `event.waitUntil` (file response not delayed). Counts GET only; skips HEAD and Range requests not starting at byte 0.
-- Properties: source (`?src=` site|email|qr, else direct/other), campaign (`?c=`, slug-safe only), file, version, referrer (query stripped), user_agent, is_bot. distinct_id/$session_id from the `ph_<token>_posthog` cookie when present, else random UUID; `$process_person_profile` false unless identified.
+- New `proxy.ts` (Next 16 Proxy, Node runtime). `config.matcher` is `/latest-flyer/:file([^/]+\.pdf)`, so only flyer PDFs run the proxy (no in-code path check). Sends PostHog `flyer_download` via the capture API in `event.waitUntil` (file response not delayed). Counts GET only; skips HEAD and Range requests not starting at byte 0.
+- Properties: source (`?src=` site|email|qr, else direct/other), campaign (`?c=`, slug-safe only), file, version, referrer (query stripped), user_agent, is_bot, vercel_env (from `VERCEL_ENV`: production/preview/local — filter test events out). `$ip` from `x-real-ip` / first `x-forwarded-for` so PostHog geolocates the visitor, not Vercel; PostHog project setting "Discard client IP data" is ON, so the IP is used for location and not stored. distinct_id/$session_id from the `ph_<token>_posthog` cookie when present, else random UUID; `$process_person_profile` false unless identified.
 - `next.config.ts`: build fails on Production if `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN` is empty. Flyer version is now a sha256 of the PDF (`NEXT_PUBLIC_FLYER_VERSION`), not the commit SHA.
 - `FlyerForm.tsx`: link is `?v=<hash>&src=site`; removed client `merch_get_it_click` (and from `AnalyticsEvent`) to avoid double counting.
 - Email link: `/latest-flyer/PDXmaximaLIST.pdf?src=email&c=YYYY-MM-DD`.
+- Preview test passed (3 events: site/direct/email, correct source/version/campaign, is_bot false, location filled in). Run in the browser, because Preview Deployment Protection (Vercel Authentication) redirects curl to SSO before the proxy runs.
 
 ---
